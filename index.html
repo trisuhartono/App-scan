@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html>
+<head>
+<base target="_top">
+<style>
+/* Pengaturan gaya dasar halaman (Font, latar belakang, dan tata
+letak utama) */
+body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+background-color: #f4f7f6; margin: 0; padding: 20px; color: #333; }
+/* Pembatas lebar tampilan utama agar rapi di layar HP maupun
+Komputer */
+.container { max-width: 950px; margin: 0 auto; }
+/* Gaya untuk judul header aplikasi */
+.header { text-align: center; margin-bottom: 25px; color: #2c3e50; }
+/* Gaya kontainer kolom pencarian dan tombol cari */
+.search-box { display: flex; gap: 10px; margin-bottom: 8px; }
+/* Gaya input teks kata kunci pencarian */
+.search-box input { flex: 1; padding: 12px; font-size: 15px; border:
+1px solid #ccc; border-radius: 6px; }
+/* Gaya tombol Cari utama */
+.search-box button { padding: 12px 25px; font-size: 16px; background-
+color: #007bff; color: white; border: none; border-radius: 6px; cursor:
+pointer; transition: 0.3s; }
+.search-box button:hover { background-color: #0056b3; }
+/* Gaya catatan pembuat aplikasi di bawah kolom cari */
+.author-note { text-align: left; font-size: 12px; color: #6c757d;
+margin-bottom: 25px; font-style: italic; padding-left: 2px; }
+/* Kartu wadah detail alat medis */ .card { background: white; padding: 25px; border-radius: 8px; box-
+shadow: 0 4px 6px rgba(0,0,0,0.05); margin-bottom: 20px; border-top: 4px
+solid #007bff; }
+/* Judul di dalam kartu detail */
+.card-title { margin-top: 0; color: #0056b3; border-bottom: 1px solid
+#eee; padding-bottom: 10px; margin-bottom: 15px; font-size: 22px; }
+/* Tata letak fleksibel untuk rincian teks di kiri dan gambar di
+sebelah kanan */
+.detail-layout { display: flex; gap: 20px; align-items: flex-start; }
+.detail-text { flex: 1; }
+.detail-image-box { width: 200px; flex-shrink: 0; text-align:
+center; }
+.detail-image-box img { width: 100%; max-height: 200px; object-fit:
+contain; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); border:
+1px solid #ddd; }
+/* Sistem kisi 2 kolom untuk data detail di sisi kiri agar rapi */
+.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+/* Gaya baris data spesifikasi */
+.field { font-size: 14px; word-break: break-word; }
+.field strong { color: #555; display: inline-block; width: 110px;
+vertical-align: top; }
+/* Mengatur baris agar mengambil lebar penuh 2 kolom */
+.full-width { grid-column: span 2; }
+/* Label warna status kalibrasi (Merah/Oranye/Hijau) */
+.badge { display: inline-block; padding: 5px 10px; border-radius:
+4px; color: white; font-weight: bold; font-size: 13px; }
+/* Kotak riwayat yang bisa di-scroll jika teksnya panjang */ .history-box { background: #f8f9fa; padding: 12px; border-radius:
+6px; border: 1px solid #e9ecef; margin-top: 5px; font-size: 13px; max-
+height: 120px; overflow-y: auto; line-height: 1.5; }
+/* Kotak khusus informasi kalibrasi */
+.kalibrasi-box { background: #eef5f9; padding: 15px; border-radius:
+6px; border: 1px solid #cde0ec; margin-top: 5px; font-size: 14px; line-
+height: 1.8; }
+.kalibrasi-box strong { width: 120px; }
+/* Gaya tabel hasil pencarian jika ditemukan banyak data */
+.result-table { width: 100%; border-collapse: collapse; background:
+white; border-radius: 8px; overflow: hidden; box-shadow: 0 4px 6px
+rgba(0,0,0,0.05); }
+.result-table th { background-color: #007bff; color: white; text-
+align: left; padding: 12px 15px; font-size: 14px; }
+.result-table td { padding: 12px 15px; border-bottom: 1px solid #eee;
+font-size: 14px; }
+.result-table tr:hover { background-color: #f1f7ff; cursor:
+pointer; }
+/* Gaya tombol 'Pilih' di dalam tabel */
+.btn-detail { padding: 6px 12px; background-color: #28a745; color:
+white; border: none; border-radius: 4px; cursor: pointer; font-size: 13px;
+font-weight: bold; }
+.btn-detail:hover { background-color: #218838; }
+/* Gaya tombol 'Kembali' ke daftar tabel */
+.btn-back { padding: 8px 16px; background-color: #6c757d; color:
+white; border: none; border-radius: 4px; cursor: pointer; font-size: 14px;
+margin-bottom: 15px; }
+.btn-back:hover { background-color: #5a6268; }
+/* Teks animasi loading saat proses pencarian */
+#loader { display: none; text-align: center; padding: 20px; font-
+weight: bold; color: #007bff; } </style>
+</head>
+<body>
+<div class="container">
+<!-- Header Judul Aplikasi -->
+<div class="header">
+<h2>Pencarian Data Alat Medis (Almed)</h2>
+</div>
+<!-- Area Input Pencarian dan Tombol Cari -->
+<div class="search-box">
+<!-- Input kata kunci (Tekan Enter untuk memicu pencarian) -->
+<input type="text" id="keyword" placeholder="Cari nama alat, merk,
+serial, lantai, ruangan, atau kepemilikan..." onkeydown="if(event.key ===
+'Enter') search()">
+<!-- Tombol Cari -->
+<button onclick="search()">Cari</button>
+</div>
+<!-- Identitas Pembuat Aplikasi -->
+<div class="author-note">Dibuat oleh Tri Suhartono-Elektromedis</div>
+<!-- Indikator Loading (Disembunyikan secara default) -->
+<div id="loader">Sedang mencari data...</div>
+<!-- Wadah kosong untuk menampung tabel/kartu hasil pencarian secara
+dinamis -->
+<div id="results"></div>
+</div>
+<script>
+// Variabel global penampung array data hasil pencarian
+var currentData = []; /**
+* Fungsi utama pencarian (dipanggil saat klik tombol Cari / Enter)
+*/
+function search() {
+var keyword = document.getElementById('keyword').value;
+if(keyword.trim() === '') return; // Hentikan jika kolom pencarian
+kosong
+// Tampilkan indikator loading dan kosongkan hasil sebelumnya
+document.getElementById('loader').style.display = 'block';
+document.getElementById('results').innerHTML = '';
+// Panggil fungsi pencarian server-side (Google Apps Script)
+'searchAlatMedis'
+google.script.run.withSuccessHandler(displayResults).searchAlatMedis(keywor
+d);
+}
+/**
+* Menerima & memproses respons pencarian dari server
+*/
+function displayResults(response) {
+// Sembunyikan indikator loading
+document.getElementById('loader').style.display = 'none';
+var resultsDiv = document.getElementById('results');
+// Tampilkan kartu pesan error jika data tidak ditemukan atau ada
+kesalahan
+if(response.error || response.message) {
+var msg = response.error ? response.error : response.message;
+resultsDiv.innerHTML = '<div class="card" style="border-top-
+color: red;">' + msg + '</div>';
+return;
+}
+// Simpan data array dari server ke variabel lokal
+currentData = response.data; // Jika data hanya 1, langsung tampilkan kartu detail
+// Jika data lebih dari 1, tampilkan tabel daftar pilihan
+if (currentData.length === 1) {
+showDetail(0, false);
+} else {
+showList();
+}
+}
+/**
+* Menampilkan daftar alat medis dalam bentuk Tabel
+*/
+function showList() {
+var resultsDiv = document.getElementById('results');
+var html = '<p style="margin-bottom: 12px; font-weight: bold;
+color: #2c3e50;">Ditemukan ' + currentData.length + ' data alat medis. Klik
+salah satu untuk melihat detail:</p>';
+html += '<table class="result-table">';
+html += '<thead><tr><th>No</th><th>Nama Alat</th><th>Merk & Tipe</
+th><th>Serial Number</th><th>Lokasi</th><th>Aksi</th></tr></thead>';
+html += '<tbody>';
+// Iterasi setiap item data untuk dimasukkan ke baris tabel
+currentData.forEach(function(item, index) {
+html += '<tr onclick="showDetail(' + index + ', true)">';
+html += '<td>' + (index + 1) + '</td>';
+html += '<td><strong>' + item.namaAlat + '</strong></td>';
+html += '<td>' + item.merekTipe + '</td>';
+html += '<td>' + item.serial + '</td>';
+html += '<td>' + item.lokasi + '</td>';
+// Tombol Pilih (Stop propagation agar klik tombol tidak memicu
+event baris dua kali)
+html += '<td><button class="btn-detail"
+onclick="event.stopPropagation(); showDetail(' + index + ', true)">Pilih</
+button></td>'; html += '</tr>';
+});
+html += '</tbody></table>';
+resultsDiv.innerHTML = html; // Cetak tabel ke layar
+}
+/**
+* Menampilkan Kartu Detail lengkap dari 1 alat medis yang dipilih
+*/
+function showDetail(index, showBackButton) {
+var item = currentData[index];
+var resultsDiv = document.getElementById('results');
+var html = '';
+// Sertakan tombol Kembali jika sebelumnya berasal dari tampilan
+daftar tabel
+if (showBackButton) {
+html += '<button class="btn-back" onclick="showList()">&larr;
+Kembali ke Daftar Hasil</button>';
+}
+// Menyusun elemen kartu detail alat medis
+html += '<div class="card">';
+html += '<h3 class="card-title">' + item.namaAlat + '</h3>';
+// Mulai tata letak berdampingan (Kiri: Teks Rincian, Kanan:
+Gambar / Keterangan Belum Diupdate)
+html += '<div class="detail-layout">';
+// --- BAGIAN KIRI: INFORMASI SPESIFIKASI & RIWAYAT ---
+html += '<div class="detail-text">';
+html += '<div class="grid">'; html += '<div class="field"><strong>Merk & Tipe:</strong> ' +
+item.merekTipe + '</div>';
+html += '<div class="field"><strong>Serial:</strong> ' +
+item.serial + '</div>';
+html += '<div class="field"><strong>Lokasi:</strong> ' +
+item.lokasi + '</div>';
+html += '<div class="field"><strong>Kepemilikan:</strong> ' +
+item.kepemilikan + '</div>';
+html += '<div class="field"><strong>Status Laik:</strong> ' +
+item.statusLaik + '</div>';
+html += '<div class="field"><strong>Tahun Perolehan:</strong> ' +
+item.tahunPerolehan + '</div>';
+// Kotak Informasi Kalibrasi
+html += '<div class="field full-width">';
+html += '<strong>Data Kalibrasi:</strong>';
+html += '<div class="kalibrasi-box">';
+html += '<strong>Tanggal:</strong> ' + item.tglKalibrasi + '<br>';
+html += '<strong>Info:</strong> ' + item.keteranganKalibrasi +
+'<br>';
+html += '<strong>No Sertifikat:</strong> ' + item.noSertifikat +
+'<br>';
+html += '<strong>Status:</strong> <span class="badge"
+style="background-color:' + item.kalibrasiColor + ';">' +
+item.statusKalibrasi + '</span>';
+html += '</div></div>';
+// Kotak Informasi Riwayat
+html += '<div class="field full-width"><strong>Riwayat
+Pemeliharaan:</strong><div class="history-box">' +
+item.riwayatPemeliharaan.replace(/\n/g, '<br>') + '</div></div>';
+html += '<div class="field full-width"><strong>Riwayat Perbaikan:</
+strong><div class="history-box">' + item.riwayatPerbaikan.replace(/\n/g,
+'<br>') + '</div></div>';
+html += '<div class="field full-width"><strong>Daily Request:</
+strong><div class="history-box">' + item.dailyRequest.replace(/\n/g,
+'<br>') + '</div></div>'; html += '</div>'; // Tutup .grid
+html += '</div>'; // Tutup .detail-text
+// --- BAGIAN KANAN: GAMBAR ATAU KETERANGAN "Gambar belum diupdate"
+---
+var linkGambar = item.gambarUrl ? item.gambarUrl.trim() : "";
+html += '<div class="detail-image-box">';
+if (linkGambar !== "") {
+html += '<img src="' + linkGambar + '" alt="Foto Alat">';
+} else {
+html += '<div style="padding: 25px 12px; background: #f8f9fa;
+border: 1px dashed #ccc; border-radius: 8px; color: #6c757d; font-size:
+13px; font-style: italic; line-height: 1.4;">Gambar belum diupdate</div>';
+}
+html += '</div>';
+//
+-------------------------------------------------------------------
+html += '</div>'; // Tutup .detail-layout
+html += '</div>'; // Tutup .card
+resultsDiv.innerHTML = html; // Cetak kartu detail ke layar
+}
+</script>
+</body>
+</html>
